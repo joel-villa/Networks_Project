@@ -76,11 +76,13 @@ async def handle_message(event):
 
 
 async def main():
-    mesh = await MeshCore.create_serial(
-        PORT,
-        115200,
-        debug=True
-    )
+    # mesh = await MeshCore.create_serial(
+    #     PORT,
+    #     115200,
+    #     debug=True
+    # )
+    mesh = await MeshCore.create_ble("FC:1E:C3:B3:56:47", pin = "874121", debug =True)
+
 
     mesh.subscribe(EventType.RAW_DATA, handle_raw)
     mesh.subscribe(EventType.RX_LOG_DATA, handle_rx_log)

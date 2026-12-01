@@ -79,6 +79,7 @@ class User:
             State.CHOOSING_API: self.handle_choosing_api,
             State.INITIALIZING: self.handle_query,
             State.RECEIVING_PAGE: self.continue_serving,
+            State.CHOOSING_OPTIONS : self.choose_options
         }
 
         self.inbox.put(first_message)
@@ -139,6 +140,37 @@ class User:
         self.reply("Please send me: " + " ".join(self.service.get_params(name)))
         self.user_state = State.INITIALIZING
 
+
+    def choose_options(self, text: str) -> None:
+
+        choice = text.strip().casefold()
+        for title in self.current_responce.splitlines():
+            print("comparint:", repr(title), "WITH", repr(choice))
+
+        selected = next(
+            (title.strip() for title in self.current_responce.splitlines()
+             if title.strip().casefold() == choice),
+            None
+        )
+        if selected is None:
+            print("not found")
+            self.print_options()
+            return
+
+        print("THIS IS the one:", repr(selected))
+        self.current_responce = self.service.call_api(
+            self.current_api, selected
+        )
+        if self.service.flag == 1: #so this shouldnt happen again becaus its the titles, if it does, I think we are screwed on this query
+            self.print_options()
+            return
+
+        self.user_state = State.RECEIVING_PAGE
+        if self.user_type is UserType.BASIC_MESH:
+            self.start_serving_mesh()
+        else:
+            self.package_id += 1
+            self.start_serving_computer_dummy()
     
     def handle_query(self, text: str) -> None:
         """Querys the API
@@ -150,11 +182,20 @@ class User:
         result = self.service.call_api(self.current_api, text)
         self.current_responce = str(result)
         self.user_state = State.RECEIVING_PAGE
+
+        if self.service.flag == 1:
+            self.user_state = State.CHOOSING_OPTIONS
+            self.print_options()
+
+            return 
+
+        
+        
         if self.user_type is UserType.BASIC_MESH:
             self.start_serving_mesh()
             return
         self.package_id+=1
-        self.start_serving_computer()
+        self.start_serving_computer_dummy()
 
     def start_serving_mesh(self):
         self.reply("To continue: type any letter, to stop type : menu or stop or exit")
@@ -163,7 +204,19 @@ class User:
         self.reply(first_chunk)
 
     
+    def print_options(self):
+        self.reply("=Which of these pages represents what you want?=")
 
+        nextChunk = self.current_responce[:MAX_MSG_LEN]
+        responce_index =0
+
+        while len(nextChunk) > 0:
+            self.reply(nextChunk)
+            responce_index +=1
+            current_starter = responce_index * MAX_MSG_LEN
+            nextChunk = self.current_responce[
+                current_starter : current_starter + MAX_MSG_LEN
+            ]
 
     def start_serving_computer(self):
         message = Message((self.current_responce), self.package_id)
@@ -175,6 +228,20 @@ class User:
             time.sleep(DELAY)
             responce= message.get_next_message()
         self.user_state = State.MENU
+
+
+    def start_serving_computer_dummy(self):
+        self.responce_index = 0
+    
+        while(self.responce_index*MAX_MSG_LEN <= len(self.current_responce)):
+            
+            current_starter = self.responce_index * MAX_MSG_LEN
+            nextChunk = self.current_responce[current_starter: current_starter+MAX_MSG_LEN]
+            self.reply(nextChunk)
+            self.responce_index+=1
+            print(f"Vars: {self.responce_index}, {current_starter}")
+            time.sleep(DELAY)
+        self.user_state = State.INITIALIZING
        
 
 

@@ -11,3 +11,4 @@ class State(Enum):
     INITIALIZING = 2
     USER_DECIDING = 3
     RECEIVING_PAGE = 4
+    CHOOSING_OPTIONS = 5

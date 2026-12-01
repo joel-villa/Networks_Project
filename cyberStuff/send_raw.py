@@ -7,7 +7,7 @@ from meshcore import MeshCore, EventType
 """
 python -m cyberStuff.send_raw \
 --port /dev/ttyACM0 \
---hex "31d50a006dcfa4a3a7141b9cc46ada66ba161d8a659f72c4"   #this is a vailid one captured sent to test_user
+--hex "d30a0067cf69f844d6c96f2288d471a3161bad7a5eec1b"   #this is a vailid one captured sent to test_user
 """
 import inspect
 from meshcore import MeshCore
