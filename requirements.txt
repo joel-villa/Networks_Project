@@ -1,0 +1,12 @@
+ddgs==9.16.1
+fastapi==0.165.0
+geopy==2.5.0
+matplotlib==3.11.2
+meshcore==2.3.22
+mwparserfromhell==0.7.2
+numpy==2.5.5
+ollama==0.6.3
+pydantic==2.14.4
+python-dotenv==1.2.4
+Requests==2.34.2
+uvicorn==0.55.0
