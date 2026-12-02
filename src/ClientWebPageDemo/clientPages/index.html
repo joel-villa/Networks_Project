@@ -15,7 +15,12 @@
 <!--        <a href="/errorScreen">Server Disconnect</a> |-->
 <!--        <a href="/wikiSearch">Search Wikipedia</a>-->
     </nav>
-    <p>Welcome! Please select the service you would like to use! </p>
+    {% if gateways %}
+        <p>Welcome! Please select the service you would like to use! </p>
+    {% else %}
+            <p>Please connect your node with the <strong>Settings</strong> page and <strong>Add Gateway</strong> page</p>
+    {% endif %}
+    
 
     <!-- Display Mesh Status -->
     <div class="status-box">
