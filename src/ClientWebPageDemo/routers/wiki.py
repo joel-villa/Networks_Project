@@ -59,7 +59,7 @@ async def _collect_mesh_response(inbox) -> str:
     # Wait up to 5s for subsequent packets; break when they stop coming
     while True:
         try:
-            
+
             chunk = await asyncio.wait_for(inbox.get(), timeout=5.0)
 
             #so the sequence is id:sequency number
@@ -77,7 +77,7 @@ async def _collect_mesh_response(inbox) -> str:
 
 
 """
-Embedded text handles the iframe that posts the wikipedia results (or the default waiting screen) 
+Embedded text handles the iframe that posts the wikipedia results (or the default waiting screen)
 """
 @router.get("/embeddedText")
 async def embeddedText(request: Request, q: str = None):

@@ -171,7 +171,7 @@ class User:
         else:
             self.package_id += 1
             self.start_serving_computer()
-    
+
     def handle_query(self, text: str) -> None:
         """Querys the API
 
@@ -187,10 +187,10 @@ class User:
             self.user_state = State.CHOOSING_OPTIONS
             self.print_options()
 
-            return 
+            return
 
-        
-        
+
+
         if self.user_type is UserType.BASIC_MESH:
             self.start_serving_mesh()
             return
@@ -203,7 +203,7 @@ class User:
         self.responce_index = 1
         self.reply(first_chunk)
 
-    
+
     def print_options(self):
         self.reply("=Which of these pages represents what you want?=")
 
@@ -227,14 +227,14 @@ class User:
             self.reply(responce)
             time.sleep(DELAY)
             responce= message.get_next_message()
-        self.user_state = State.MENU
+        self.user_state = State.INITIALIZING
 
 
     def start_serving_computer_dummy(self):
         self.responce_index = 0
-    
+
         while(self.responce_index*MAX_MSG_LEN <= len(self.current_responce)):
-            
+
             current_starter = self.responce_index * MAX_MSG_LEN
             nextChunk = self.current_responce[current_starter: current_starter+MAX_MSG_LEN]
             self.reply(nextChunk)
@@ -242,7 +242,7 @@ class User:
             print(f"Vars: {self.responce_index}, {current_starter}")
             time.sleep(DELAY)
         self.user_state = State.INITIALIZING
-       
+
 
 
     def continue_serving(self, text: str):
@@ -270,7 +270,7 @@ class User:
 
         Args:
             self: This User instance
-           
+
         """
         self.subscription.unsubscribe()
         self.thread.join()
