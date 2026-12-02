@@ -53,13 +53,23 @@ async def _collect_mesh_response(inbox) -> str:
 
     # Wait up to 5s for the very first response packet
     first_chunk = await asyncio.wait_for(inbox.get(), timeout=5.0)
-    mesh_reply_text += first_chunk
+    # mesh_reply_text += first_chunk
+    mesh_reply_text = ""
 
     # Wait up to 5s for subsequent packets; break when they stop coming
     while True:
         try:
+            
             chunk = await asyncio.wait_for(inbox.get(), timeout=5.0)
-            mesh_reply_text += chunk
+
+            #so the sequence is id:sequency number
+            #newlist = [x for x in fruits if "a" in x]
+
+            nums = [part for part in chunk.split(':')[:2]] #guy who just learned list comprension
+            chop = len(nums[0] + nums[1]) +2
+
+            mesh_reply_text += chunk[chop:]
+            print(f"Adding packet# {nums[0]} of id#{nums[1]} message is : {chunk[chop:]}  ")
         except asyncio.TimeoutError:
             break
 

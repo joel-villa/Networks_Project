@@ -4,8 +4,8 @@ from .UserType import UserType
 from math import ceil
 from typing import Any
 
-MAX_MSG_LEN = 130
-MAX_HEADER_LEN =20
+MAX_MSG_LEN = 140
+MAX_HEADER_LEN =10
 #print(len("こんにちは".encode("utf-8"))) is 15 bytes even though its just 5 chars
 # Due to the fact that meshnodes should recives slower and that for users, it would be confusing to add an id an message numbers
 # I think we should just use this for the computer

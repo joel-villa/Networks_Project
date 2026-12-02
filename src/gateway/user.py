@@ -170,7 +170,7 @@ class User:
             self.start_serving_mesh()
         else:
             self.package_id += 1
-            self.start_serving_computer_dummy()
+            self.start_serving_computer()
     
     def handle_query(self, text: str) -> None:
         """Querys the API
@@ -195,7 +195,7 @@ class User:
             self.start_serving_mesh()
             return
         self.package_id+=1
-        self.start_serving_computer_dummy()
+        self.start_serving_computer()
 
     def start_serving_mesh(self):
         self.reply("To continue: type any letter, to stop type : menu or stop or exit")
