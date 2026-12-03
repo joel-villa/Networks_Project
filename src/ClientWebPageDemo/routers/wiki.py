@@ -71,12 +71,18 @@ async def _collect_mesh_response(inbox) -> str:
             nums = [
                 part for part in chunk.split(":")[:2]
             ]  # guy who just learned list comprension
-            chop = len(nums[0] + nums[1]) + 2
+            
+            if len(nums)==2:
+                chop = len(nums[0] + nums[1]) + 2
+                print(f"Adding packet# {nums[0]} of id#{nums[1]} message is : {chunk[chop:]}  ")
+                
 
-            mesh_reply_text += chunk[chop:]
-            print(
-                f"Adding packet# {nums[0]} of id#{nums[1]} message is : {chunk[chop:]}  "
-            )
+                mesh_reply_text += chunk[chop:]
+            else:
+                mesh_reply_text +=chunk
+            
+
+            
         except TimeoutError:
             break
 
@@ -103,7 +109,7 @@ async def embeddedText(request: Request, q: str = None):
             return HTMLResponse(
                 content='<div style="font-family: sans-serif; padding: 20px;">Ready for Wikipedia search.</div>'
             )
-        q = q.title()
+        
         inbox = _prepare_inbox(request.app.state, pub_key)
 
         await mesh.commands.send_msg(pub_key, q)

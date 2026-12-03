@@ -202,6 +202,7 @@ class User:
         self.reply(first_chunk)
 
     def print_options(self):
+        self.reply("There are multiple pages for that query")
         self.reply("=Which of these pages represents what you want?=")
 
         nextChunk = self.current_responce[:MAX_MSG_LEN]
