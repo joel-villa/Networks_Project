@@ -1,5 +1,4 @@
 import asyncio
-import sys
 
 # Import directly from the meshcore library as you specified
 from meshcore import EventType, MeshCore
@@ -33,11 +32,13 @@ async def test_mesh_contacts(serial_port: str):
         # Print every contact to reveal exact naming (including hidden spaces or case issues)
         if isinstance(contacts, dict):
             for node_id, contact_obj in contacts.items():
-                name = getattr(contact_obj, 'name', 'Unknown')
-                print(f"ID: {node_id:<15} | Exact Name: '{name}' | Object: {contact_obj}")
+                name = getattr(contact_obj, "name", "Unknown")
+                print(
+                    f"ID: {node_id:<15} | Exact Name: '{name}' | Object: {contact_obj}"
+                )
         elif isinstance(contacts, list):
             for contact_obj in contacts:
-                name = getattr(contact_obj, 'name', 'Unknown')
+                name = getattr(contact_obj, "name", "Unknown")
                 print(f"Exact Name: '{name}' | Object: {contact_obj}")
         else:
             # Fallback if contacts is stored in an unexpected format
@@ -55,9 +56,11 @@ async def test_mesh_contacts(serial_port: str):
             print(f"✅ Success! Found the contact object: {found}")
         else:
             print(f"❌ Failed to find '{target}'.")
-            print("Check the printed list above for exact spelling, capitalization, or missing devices.")
+            print(
+                "Check the printed list above for exact spelling, capitalization, or missing devices."
+            )
 
-    except asyncio.TimeoutError:
+    except TimeoutError:
         print("\n[!] Timeout Error: The radio never finished loading the contacts.")
     except Exception as e:
         print(f"\n[!] Unexpected Error: {e}")
@@ -78,4 +81,6 @@ if __name__ == "__main__":
     from meshcore import EventType
 
     # This will print all the valid attributes inside EventType to your console
-    print("Available EventTypes:", [e for e in dir(EventType) if not e.startswith("__")])
+    print(
+        "Available EventTypes:", [e for e in dir(EventType) if not e.startswith("__")]
+    )

@@ -11,24 +11,22 @@ most likely this message with be inocous, such as a hello, but we don't want to 
 the order in which the mesh recives them
 """
 
-import threading
-import queue
 import asyncio
-import traceback
+import queue
+import threading
 import time
+from typing import Any
 
 from meshcore import EventType, MeshCore
 from meshcore.events import Event
 
-from ..utils.UserType import UserType
-from ..utils.State import State
-from .Service import Service
 from ..utils.Message import Message
-from typing import Any
+from ..utils.State import State
+from ..utils.UserType import UserType
+from .Service import Service
 
 MAX_MSG_LEN = 130  # TODO: Check with Joel, see what the best message length is with respect to the latency and loss tests
 DELAY = 1.0
-
 
 
 # class syntax
@@ -45,7 +43,7 @@ class User:
     handlers: dict
     current_responce: Any
     responce_index: int
-    package_id =0 #TODO: Do this in a smarter thread safe way
+    package_id = 0  # TODO: Do this in a smarter thread safe way
 
     def __init__(self, device, contact, user_type, first_message):
         """Construct her I hardly know her
@@ -79,7 +77,7 @@ class User:
             State.CHOOSING_API: self.handle_choosing_api,
             State.INITIALIZING: self.handle_query,
             State.RECEIVING_PAGE: self.continue_serving,
-            State.CHOOSING_OPTIONS : self.choose_options
+            State.CHOOSING_OPTIONS: self.choose_options,
         }
 
         self.inbox.put(first_message)
@@ -140,7 +138,6 @@ class User:
         self.reply("Please send me: " + " ".join(self.service.get_params(name)))
         self.user_state = State.INITIALIZING
 
-
     def choose_options(self, text: str) -> None:
 
         choice = text.strip().casefold()
@@ -148,9 +145,12 @@ class User:
             print("comparint:", repr(title), "WITH", repr(choice))
 
         selected = next(
-            (title.strip() for title in self.current_responce.splitlines()
-             if title.strip().casefold() == choice),
-            None
+            (
+                title.strip()
+                for title in self.current_responce.splitlines()
+                if title.strip().casefold() == choice
+            ),
+            None,
         )
         if selected is None:
             print("not found")
@@ -158,10 +158,10 @@ class User:
             return
 
         print("THIS IS the one:", repr(selected))
-        self.current_responce = self.service.call_api(
-            self.current_api, selected
-        )
-        if self.service.flag == 1: #so this shouldnt happen again becaus its the titles, if it does, I think we are screwed on this query
+        self.current_responce = self.service.call_api(self.current_api, selected)
+        if (
+            self.service.flag == 1
+        ):  # so this shouldnt happen again becaus its the titles, if it does, I think we are screwed on this query
             self.print_options()
             return
 
@@ -189,12 +189,10 @@ class User:
 
             return
 
-
-
         if self.user_type is UserType.BASIC_MESH:
             self.start_serving_mesh()
             return
-        self.package_id+=1
+        self.package_id += 1
         self.start_serving_computer()
 
     def start_serving_mesh(self):
@@ -203,16 +201,15 @@ class User:
         self.responce_index = 1
         self.reply(first_chunk)
 
-
     def print_options(self):
         self.reply("=Which of these pages represents what you want?=")
 
         nextChunk = self.current_responce[:MAX_MSG_LEN]
-        responce_index =0
+        responce_index = 0
 
         while len(nextChunk) > 0:
             self.reply(nextChunk)
-            responce_index +=1
+            responce_index += 1
             current_starter = responce_index * MAX_MSG_LEN
             nextChunk = self.current_responce[
                 current_starter : current_starter + MAX_MSG_LEN
@@ -223,27 +220,25 @@ class User:
         self.reply(message.to_string())
         responce = message.get_next_message()
         print(responce)
-        while(responce is not None):
+        while responce is not None:
             self.reply(responce)
             time.sleep(DELAY)
-            responce= message.get_next_message()
+            responce = message.get_next_message()
         self.user_state = State.INITIALIZING
-
 
     def start_serving_computer_dummy(self):
         self.responce_index = 0
 
-        while(self.responce_index*MAX_MSG_LEN <= len(self.current_responce)):
-
+        while self.responce_index * MAX_MSG_LEN <= len(self.current_responce):
             current_starter = self.responce_index * MAX_MSG_LEN
-            nextChunk = self.current_responce[current_starter: current_starter+MAX_MSG_LEN]
+            nextChunk = self.current_responce[
+                current_starter : current_starter + MAX_MSG_LEN
+            ]
             self.reply(nextChunk)
-            self.responce_index+=1
+            self.responce_index += 1
             print(f"Vars: {self.responce_index}, {current_starter}")
             time.sleep(DELAY)
         self.user_state = State.INITIALIZING
-
-
 
     def continue_serving(self, text: str):
         """Prints the message one chunk at a time, this is intended for mesh users
@@ -252,12 +247,16 @@ class User:
             self: This User instance
             text: The message sent by the user
         """
-        if text.lower() in ("menu", "stop", "exit") or self.responce_index*MAX_MSG_LEN >= len(self.current_responce):
+        if text.lower() in (
+            "menu",
+            "stop",
+            "exit",
+        ) or self.responce_index * MAX_MSG_LEN >= len(self.current_responce):
             self.handle_menu("menu")
             return
 
         # something something index * message size to get next chunk
-        #check the trace branch for whats in the demo, seperate by spaces and send 2 at a time
+        # check the trace branch for whats in the demo, seperate by spaces and send 2 at a time
         current_starter = self.responce_index * MAX_MSG_LEN
         nextChunk = self.current_responce[
             current_starter : current_starter + MAX_MSG_LEN

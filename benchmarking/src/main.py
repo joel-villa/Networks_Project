@@ -4,7 +4,6 @@ import asyncio
 import os
 
 from dotenv import load_dotenv
-
 from src.DistanceTracker import DistanceTracker
 from src.latency.Latency import Latency
 from src.latency.LatencyResults import LatencyResults

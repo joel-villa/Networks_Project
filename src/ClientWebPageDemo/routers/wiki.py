@@ -1,12 +1,9 @@
 import asyncio
-import uuid
 
-import requests
-from fastapi import Form
-from fastapi.responses import JSONResponse
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
+
 from src.client.services.wikitohtml import generatePage
 
 router = APIRouter()
@@ -16,6 +13,8 @@ templates = Jinja2Templates(directory="src/ClientWebPageDemo/clientPages")
 """
 Gets the gateway's name and public key
 """
+
+
 async def _get_mesh_target(app_state, gateway_name: str):
     mesh = getattr(app_state, "mesh_connection", None)
     if not mesh:
@@ -28,11 +27,14 @@ async def _get_mesh_target(app_state, gateway_name: str):
     if not contact:
         raise ValueError(f"Gateway '{gateway_name}' not found on mesh.")
 
-    return mesh, contact.get('public_key')
+    return mesh, contact.get("public_key")
+
 
 """
 Creates or clears the async queue for a specific gateway.
 """
+
+
 def _prepare_inbox(app_state, pub_key: str):
     if not hasattr(app_state, "inboxes"):
         app_state.inboxes = {}
@@ -48,6 +50,8 @@ def _prepare_inbox(app_state, pub_key: str):
 """
  Waits for the first chunk, then collects subsequent chunks until timeout.
 """
+
+
 async def _collect_mesh_response(inbox) -> str:
     mesh_reply_text = ""
 
@@ -59,18 +63,21 @@ async def _collect_mesh_response(inbox) -> str:
     # Wait up to 5s for subsequent packets; break when they stop coming
     while True:
         try:
-
             chunk = await asyncio.wait_for(inbox.get(), timeout=5.0)
 
-            #so the sequence is id:sequency number
-            #newlist = [x for x in fruits if "a" in x]
+            # so the sequence is id:sequency number
+            # newlist = [x for x in fruits if "a" in x]
 
-            nums = [part for part in chunk.split(':')[:2]] #guy who just learned list comprension
-            chop = len(nums[0] + nums[1]) +2
+            nums = [
+                part for part in chunk.split(":")[:2]
+            ]  # guy who just learned list comprension
+            chop = len(nums[0] + nums[1]) + 2
 
             mesh_reply_text += chunk[chop:]
-            print(f"Adding packet# {nums[0]} of id#{nums[1]} message is : {chunk[chop:]}  ")
-        except asyncio.TimeoutError:
+            print(
+                f"Adding packet# {nums[0]} of id#{nums[1]} message is : {chunk[chop:]}  "
+            )
+        except TimeoutError:
             break
 
     return mesh_reply_text
@@ -79,6 +86,8 @@ async def _collect_mesh_response(inbox) -> str:
 """
 Embedded text handles the iframe that posts the wikipedia results (or the default waiting screen)
 """
+
+
 @router.get("/embeddedText")
 async def embeddedText(request: Request, q: str = None):
     gateway = getattr(request.app.state, "gateway_name", None)
@@ -91,26 +100,30 @@ async def embeddedText(request: Request, q: str = None):
 
         if not q:
             await mesh.commands.send_msg(pub_key, "wikipedia")
-            return HTMLResponse(content='<div style="font-family: sans-serif; padding: 20px;">Ready for Wikipedia search.</div>')
+            return HTMLResponse(
+                content='<div style="font-family: sans-serif; padding: 20px;">Ready for Wikipedia search.</div>'
+            )
         q = q.title()
         inbox = _prepare_inbox(request.app.state, pub_key)
 
         await mesh.commands.send_msg(pub_key, q)
         mesh_reply_text = await _collect_mesh_response(inbox)
 
-    except asyncio.TimeoutError:
+    except TimeoutError:
         return HTMLResponse(content="Error: Gateway timed out.", status_code=504)
 
     except ValueError as e:
-        return HTMLResponse(content=f"Error: {str(e)}", status_code=400)
+        return HTMLResponse(content=f"Error: {e!s}", status_code=400)
 
     except Exception as e:
-        return HTMLResponse(content=f"Error: {str(e)}", status_code=500)
+        return HTMLResponse(content=f"Error: {e!s}", status_code=500)
 
     # Generate the HTML from the mesh response
     css_string = '<link rel="stylesheet" href="/static/wikipedia.css">'
     generated_html_string = generatePage(q, mesh_reply_text)
-    generated_html_string = generated_html_string.replace("</head>", f"{css_string}\n</head>")
+    generated_html_string = generated_html_string.replace(
+        "</head>", f"{css_string}\n</head>"
+    )
 
     return HTMLResponse(content=generated_html_string)
 

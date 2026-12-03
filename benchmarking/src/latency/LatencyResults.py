@@ -115,7 +115,7 @@ class LatencyResults(Results):
                 https://www.w3schools.com/python/ref_string_title.asp
                 https://www.w3schools.com/python/ref_string_replace.asp
         """
-        plt.title(f"MeshCore Latency ({str(self._dst_type).replace("_", " ").title()})")
+        plt.title(f"MeshCore Latency ({str(self._dst_type).replace('_', ' ').title()})")
         plt.legend()
         if in_ms:
             plt.ylabel("Latency (ms)")
@@ -135,7 +135,7 @@ class LatencyResults(Results):
             self._latencies, axis=1
         )  # Average latency per frame size
         if in_ms:
-            frame_lats *= 1000 # 1000 ms = 1s
+            frame_lats *= 1000  # 1000 ms = 1s
 
         if hold_on and self._distance is not None and self._distance < 100000:
             plt.plot(
@@ -216,7 +216,7 @@ class LatencyResults(Results):
             - matplot lib font sizes:
                 https://www.geeksforgeeks.org/python/change-font-size-in-matplotlib/
         """
-        plt.rcParams.update({'font.size': 32})
+        plt.rcParams.update({"font.size": 32})
         if self._all_results:
             for i in range(self.next_available_filename()):
                 try:
@@ -236,6 +236,7 @@ def main() -> None:
     """display results from a loss test"""
     results = LatencyResults()
     results.disp_results()
+
 
 def main_1() -> None:
     """display results from repeater and t114 test"""

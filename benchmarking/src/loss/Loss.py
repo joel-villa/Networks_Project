@@ -12,7 +12,6 @@ from warnings import warn  # TODO: replace with async Event
 import numpy as np
 from meshcore import MeshCore
 from meshcore.events import Event
-
 from src.loss.util.Handshaker import Handshaker
 from src.util.RDT import RDT
 

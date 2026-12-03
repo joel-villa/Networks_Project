@@ -13,7 +13,6 @@ from warnings import warn
 from meshcore import EventType
 from meshcore.events import Event, Subscription
 from meshcore.meshcore import MeshCore
-
 from src.loss.util.Handshaker import Handshaker
 from src.loss.util.MsgType import MsgType
 

@@ -1,8 +1,17 @@
-import mwparserfromhell
-from mwparserfromhell.nodes import Text, Wikilink, ExternalLink, Heading, Tag, HTMLEntity, Template
 # Below are imports for testing
 import sys
 from pathlib import Path
+
+import mwparserfromhell
+from mwparserfromhell.nodes import (
+    ExternalLink,
+    Heading,
+    HTMLEntity,
+    Tag,
+    Template,
+    Text,
+    Wikilink,
+)
 
 # Add project root to sys.path so direct script execution can resolve other packages
 _project_root = str(Path(__file__).resolve().parents[3])
@@ -80,12 +89,14 @@ def trim(raw: str) -> str:
     cleanWikicode(wikicode)
     return str(wikicode)
 
-#main only used for testing
+
+# main only used for testing
 def main():
     wikitext = getWikitext("Iran")
     print(f"Size before trimming: {len(wikitext)} characters")
     result = trim(wikitext)
     print(f"Size after trimming: {len(result)} characters")
+
 
 if __name__ == "__main__":
     main()

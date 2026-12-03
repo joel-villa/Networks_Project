@@ -1,13 +1,12 @@
 """Runnable main"""
 
-import os
 import asyncio
+import os
 
 from dotenv import load_dotenv
-from .gateway import Gateway
+from meshcore import MeshCore
 
-from meshcore import EventType, MeshCore
-from meshcore.events import Event
+from .gateway import Gateway
 
 
 async def main() -> None:

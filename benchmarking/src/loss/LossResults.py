@@ -219,7 +219,7 @@ class LossResults(Results):
             is_rfc_based (bool): not rfc_based -> x axis is percentage,
             is_rfc_based -> x-axis is percentage
         """
-        plt.title(f"MeshCore Loss ({str(self._dst_type).replace("_", " ").title()})")
+        plt.title(f"MeshCore Loss ({str(self._dst_type).replace('_', ' ').title()})")
         plt.ylabel("Frame Loss (%)")
         if is_rfc_based:
             plt.xlabel("Frame Rate (%)")
@@ -282,7 +282,7 @@ class LossResults(Results):
             self.__hold_off()
 
     def disp_results(self) -> None:
-        plt.rcParams.update({'font.size': 32})
+        plt.rcParams.update({"font.size": 32})
         if self._all_results:
             for i in range(self.next_available_filename()):
                 try:

@@ -5,7 +5,6 @@ import os
 
 from dotenv import load_dotenv
 from meshcore import MeshCore
-
 from src.loss.DUT import DUT
 from src.loss.Loss import Loss
 from src.loss.LossResults import LossResults

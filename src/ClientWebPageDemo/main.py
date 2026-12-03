@@ -1,19 +1,14 @@
-from os.path import samefile
-
-from fastapi import FastAPI, Request, Form
-from fastapi.templating import Jinja2Templates
-from fastapi.responses import HTMLResponse
-from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
-import uvicorn
-from src.client.services.wikitohtml import generatePage
-from src.client.services.getWikitext import getWikitext
-from meshcore import EventType, MeshCore
 import asyncio
+
+import uvicorn
+from fastapi import FastAPI, Form, Request
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from meshcore import EventType, MeshCore
+from pydantic import BaseModel
 
 # Add APIs here!
 from src.ClientWebPageDemo.routers import wiki
-
 
 """
 required packages:
@@ -27,7 +22,9 @@ todo: make a page to add in server credentials for direct communication
 
 app = FastAPI()
 # HTML pages
-app.mount("/static", StaticFiles(directory="src/ClientWebPageDemo/static"), name="static")
+app.mount(
+    "/static", StaticFiles(directory="src/ClientWebPageDemo/static"), name="static"
+)
 templates = Jinja2Templates(directory="src/ClientWebPageDemo/clientPages")
 
 # current mesh device state
@@ -38,13 +35,17 @@ app.state.gateway_name = None
 # Where APIs will go
 app.include_router(wiki.router)
 
+
 # Used for connecting device via gui
 # todo: what does this do?
 class MeshSettings(BaseModel):
     port: str
 
+
 """
 """
+
+
 async def handle_incoming_message(event):
     if event.type in (EventType.CONTACT_MSG_RECV, EventType.CHANNEL_MSG_RECV):
         text = event.payload.get("text", "")
@@ -80,11 +81,14 @@ async def handle_incoming_message(event):
             print(f"[MAILMAN] Dropping packet into inbox for: {sender_id}")
             app.state.inboxes[sender_id].put_nowait(text)
 
+
 """
 Uses input from html settings page for device port
 :param settings:
 :return:
 """
+
+
 @app.post("/connect_mesh_device")
 async def connect_mesh(settings: MeshSettings):
     if app.state.mesh_connection:
@@ -99,10 +103,15 @@ async def connect_mesh(settings: MeshSettings):
 
         # Listener
         await app.state.mesh_connection.connect()
-        app.state.mesh_connection.subscribe(EventType.CONTACT_MSG_RECV, handle_incoming_message)
+        app.state.mesh_connection.subscribe(
+            EventType.CONTACT_MSG_RECV, handle_incoming_message
+        )
         await app.state.mesh_connection.start_auto_message_fetching()
 
-        return {"status": "success", "message": f"Successfully connected to {settings.port}"}
+        return {
+            "status": "success",
+            "message": f"Successfully connected to {settings.port}",
+        }
     except Exception as e:
         return {"status": "error", "message": str(e)}
 
@@ -116,6 +125,8 @@ Wikipedia [Gateway1]
 NASA [Gateway1]
 Wikipedia [Gateway2]
 """
+
+
 @app.get("/")
 async def menu(request: Request):
     # Check if the user's mesh device is connected
@@ -130,25 +141,28 @@ async def menu(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="index.html",
-        context={
-            "mesh_status": mesh_status,
-            "gateways": gateways
-        }
+        context={"mesh_status": mesh_status, "gateways": gateways},
     )
+
 
 """
 Connects the mesh device to this application.
 Requires the device port. 
 """
+
+
 @app.get("/settings")
 async def settings(request: Request):
     return templates.TemplateResponse(request=request, name="settings.html")
 
-'''
+
+"""
 Let's user input the gateway's credentials
 This initiates the connection between the user and gateway
 (Sends the OWO that user is on a computer)
-'''
+"""
+
+
 @app.get("/addGateway")
 async def addGateway(request: Request):
     return templates.TemplateResponse(request=request, name="add_gateway.html")
@@ -160,11 +174,11 @@ async def addGateway(request: Request):
 Gateway should send back a list of supported APIs
 # todo: this is create the list of APIs seen on the MENU page
 """
+
+
 @app.post("/addGateway")
 async def connect_to_gateway(
-        request: Request,
-        gateway_name: str = Form(...),
-        public_key: str = Form(...)
+    request: Request, gateway_name: str = Form(...), public_key: str = Form(...)
 ):
     gateway_name = gateway_name.strip()
     request.app.state.gateway_name = gateway_name
@@ -184,7 +198,10 @@ async def connect_to_gateway(
         # Fallback: Look up by public key
         if not contact and mesh.contacts:
             for node_id, contact_obj in mesh.contacts.items():
-                if isinstance(contact_obj, dict) and contact_obj.get('public_key') == public_key:
+                if (
+                    isinstance(contact_obj, dict)
+                    and contact_obj.get("public_key") == public_key
+                ):
                     contact = contact_obj
                     break
 
@@ -192,7 +209,7 @@ async def connect_to_gateway(
             return {"error": f"Could not find {gateway_name} on the mesh network."}
 
         # Extract the public key
-        dest_pub_key = contact.get('public_key')
+        dest_pub_key = contact.get("public_key")
 
         if not dest_pub_key:
             return {"error": "Gateway found, but missing a public key."}
@@ -206,11 +223,10 @@ async def connect_to_gateway(
 
         return {"status": "success", "message": f"OWO sent to {gateway_name}"}
 
-    except asyncio.TimeoutError:
+    except TimeoutError:
         return {"error": "Timed out waiting for mesh contacts to synchronize."}
     except Exception as e:
-        return {"error": f"An unexpected error occurred: {str(e)}"}
-
+        return {"error": f"An unexpected error occurred: {e!s}"}
 
 
 if __name__ == "__main__":

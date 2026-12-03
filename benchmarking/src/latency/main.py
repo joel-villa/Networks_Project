@@ -3,7 +3,6 @@ import os
 
 from dotenv import load_dotenv
 from meshcore import MeshCore
-
 from src.latency.Latency import Latency
 from src.latency.LatencyResults import LatencyResults
 from src.util.Device import Device

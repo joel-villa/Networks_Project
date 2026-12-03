@@ -16,7 +16,6 @@ from typing import Any
 from dotenv import load_dotenv
 from meshcore import EventType, MeshCore
 from meshcore.events import Event, Subscription
-
 from src.loss.util.MsgType import MsgType
 from src.util.constants import N_CHAR_PUB_KEY_PREFIX
 from src.util.RDT import RDT

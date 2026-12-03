@@ -1,9 +1,8 @@
-
 import asyncio
 import json
 from datetime import datetime
 
-from meshcore import MeshCore, EventType
+from meshcore import EventType, MeshCore
 
 PORT = "/dev/ttyACM1"
 
@@ -27,22 +26,15 @@ def save_event(name, event):
     record = {
         "timestamp": timestamp,
         "event": name,
-        "payload": make_serializable(event.payload)
+        "payload": make_serializable(event.payload),
     }
 
-   
     print(f"event: {name}")
     print(json.dumps(record, indent=2))
 
 
-
-
-
 async def handle_raw(event):
-    print("payload:", json.dumps(
-        make_serializable(event.payload),
-        indent=2
-    ))
+    print("payload:", json.dumps(make_serializable(event.payload), indent=2))
 
     payload = event.payload
 
@@ -54,7 +46,6 @@ async def handle_raw(event):
 
 
 async def handle_rx_log(event):
-    
 
     payload = make_serializable(event.payload)
 
@@ -64,7 +55,6 @@ async def handle_rx_log(event):
         raw = event.payload.get("raw_hex")
         if raw:
             print("Raw hex length:", len(raw) // 2)
-
 
 
 # async def handle_rx_log(event):
@@ -81,8 +71,7 @@ async def main():
     #     115200,
     #     debug=True
     # )
-    mesh = await MeshCore.create_ble("FC:1E:C3:B3:56:47", pin = "874121", debug =True)
-
+    mesh = await MeshCore.create_ble("FC:1E:C3:B3:56:47", pin="874121", debug=True)
 
     mesh.subscribe(EventType.RAW_DATA, handle_raw)
     mesh.subscribe(EventType.RX_LOG_DATA, handle_rx_log)
@@ -96,7 +85,7 @@ async def main():
         await asyncio.Event().wait()
 
     except KeyboardInterrupt:
-        print() #i think we need this to give it a second to fulsh
+        print()  # i think we need this to give it a second to fulsh
 
     finally:
         await mesh.disconnect()

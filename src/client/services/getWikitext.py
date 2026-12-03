@@ -1,7 +1,8 @@
 import requests
 
+
 def getWikitext(page_title: str) -> str | None:
-    url = f"https://en.wikipedia.org/w/api.php"
+    url = "https://en.wikipedia.org/w/api.php"
 
     params = {
         "action": "query",
@@ -37,7 +38,8 @@ def getWikitext(page_title: str) -> str | None:
         print(f"Unexpected response structure: {e}")
         return None
 
-#main only used for testing
+
+# main only used for testing
 if __name__ == "__main__":
     title = "Help:Wikitext"
     wikitext = getWikitext(title)

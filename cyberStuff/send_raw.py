@@ -1,30 +1,22 @@
-import asyncio
 import argparse
+import asyncio
 
-from meshcore import MeshCore, EventType
-
+from meshcore import EventType, MeshCore
 
 """
 python -m cyberStuff.send_raw \
 --port /dev/ttyACM0 \
 --hex "d30a0067cf69f844d6c96f2288d471a3161bad7a5eec1b"   #this is a vailid one captured sent to test_user
 """
-import inspect
-from meshcore import MeshCore
-
 
 
 async def main():
     # mesh = await MeshCore.create_serial("/dev/ttyACM0", debug=True)
-    
+
     parser = argparse.ArgumentParser()
+    parser.add_argument("--port", default="/dev/ttyACM1", help="USB serial port")
     parser.add_argument(
-        "--port",default="/dev/ttyACM1",help="USB serial port"
-    )
-    parser.add_argument(
-        "--hex",
-        required=True,
-        help="Complete encoded MeshCore packet in hex"
+        "--hex", required=True, help="Complete encoded MeshCore packet in hex"
     )
 
     args = parser.parse_args()
@@ -34,16 +26,12 @@ async def main():
     except ValueError:
         print("Invalid hexadecimal input")
         return
-    
+
     if not packet:
         print("needs packer")
         return
-    
-    mesh = await MeshCore.create_serial(
-        args.port,
-        115200,
-        debug=True
-    )
+
+    mesh = await MeshCore.create_serial(args.port, 115200, debug=True)
     print("here")
 
     try:
@@ -51,16 +39,12 @@ async def main():
         print(f"sending: {packet.hex()}")
         print(f"length: {len(packet)} bytes")
 
-        result = await mesh.commands.send_raw_packet(
-        packet,
-        priority=0
-        )
+        result = await mesh.commands.send_raw_packet(packet, priority=0)
 
         if result.type == EventType.ERROR:
             print(f"failed: {result.payload}")
         else:
             print("sent!")
-
 
     finally:
         await mesh.disconnect()
@@ -68,4 +52,3 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
-
