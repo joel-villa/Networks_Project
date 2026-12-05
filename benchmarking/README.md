@@ -35,7 +35,7 @@ python -m src.loss.LossResults
 ```
 
 Before running any tests of your own, ensure devices are in eachother's 
-contacts and able to send messages. Then...
+contacts and able to send messages. Then,
 
 To generate new results open `src/loss/main.py` and set 
 hyperparameters in main to desired values, and run `python -m src.loss.main`
